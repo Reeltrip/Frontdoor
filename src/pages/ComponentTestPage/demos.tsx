@@ -46,6 +46,7 @@ import RecentCollectionCard from "@/features/source/ui/RecentCollectionCard";
 import PlaceCardStrip from "@/features/place/ui/PlaceCardStrip";
 import PlanMoreMenu from "@/features/plan/ui/PlanMoreMenu";
 import PlanDeleteDialog from "@/features/plan/ui/PlanDeleteDialog";
+import PolicySheet from "@/features/auth/ui/PolicySheet";
 
 export type ComponentDemo = {
   /** 컴포넌트 이름 */
@@ -243,6 +244,18 @@ export const componentDemos: ComponentDemo[] = [
           </DarkBox>
         ),
       },
+    ],
+  },
+
+  {
+    name: "PolicySheet",
+    path: "features/auth/ui/PolicySheet",
+    description:
+      "가입 화면 약관 '보기'를 누르면 뜨는 전문 바텀시트. 본문은 shared/content/terms.ts 한 곳에서 가져와요",
+    variants: [
+      { label: "이용약관", render: () => <PolicySheet isInline kind="terms" onClose={noop} /> },
+      { label: "개인정보 수집 및 이용", render: () => <PolicySheet isInline kind="privacy" onClose={noop} /> },
+      { label: "마케팅 (본문 준비 중)", render: () => <PolicySheet isInline kind="marketing" onClose={noop} /> },
     ],
   },
 

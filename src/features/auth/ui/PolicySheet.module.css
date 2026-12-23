@@ -1,0 +1,67 @@
+/* 배경·시트 모양은 계획 공유하기 시트(ShareSheet)와 같아요 */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(51 51 51 / 62%);
+  backdrop-filter: blur(2.35px);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--app-max-width);
+  max-height: 80dvh;
+  padding: 12px 20px calc(var(--home-bar-height) + 10px);
+  border-radius: 12px 12px 0 0;
+  background: var(--color-surface);
+}
+
+.handle {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.title {
+  margin: 0 0 16px;
+  font: var(--font-button);
+  font-weight: 600;
+  letter-spacing: var(--tracking);
+  color: var(--color-gray-900);
+}
+
+/* 본문만 스크롤하고 제목과 닫기 버튼은 그대로 둬요 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  margin-bottom: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  letter-spacing: var(--tracking);
+}
+
+.body h3 {
+  margin: 0 0 8px;
+  font: var(--font-body1);
+  font-weight: 500;
+}
+
+.body p {
+  margin: 0;
+  color: var(--color-gray-500);
+  font: var(--font-body2);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 본문이 길어도 버튼 높이는 줄지 않게 */
+.closeButton {
+  flex-shrink: 0;
+}
