@@ -6,6 +6,8 @@ type LinkInputProps = {
   onChange: (value: string) => void;
   onRemove: () => void;
   placeholder?: string;
+  /** 칸 아래 안내 (예: 아직 지원하지 않는 링크예요) */
+  hint?: string;
 };
 
 export default function LinkInput({
@@ -13,6 +15,7 @@ export default function LinkInput({
   onChange,
   onRemove,
   placeholder = "https://youtube.com/shorts/[영상 ID]",
+  hint,
 }: LinkInputProps) {
   return (
     <div className={styles.field}>
@@ -35,6 +38,11 @@ export default function LinkInput({
       >
         <img src={clearIcon} alt="" />
       </button>
+      {hint && (
+        <p className={styles.hint} role="alert">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
