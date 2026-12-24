@@ -24,7 +24,12 @@ export type ApiErrorCode =
   | 'ROUTE_NOT_FOUND'
   | 'IMAGE_UPLOAD_FAILED'
   | 'AI_DRAFT_NO_PLACES'
-  | 'AI_DRAFT_FAILED';
+  | 'AI_DRAFT_FAILED'
+  // 12-21 링크 접수·분석 (message는 서버 문구를 그대로 보여줘요)
+  | 'UNSUPPORTED_SOURCE' // 유튜브·인스타·네이버 블로그가 아닌 링크 (400)
+  | 'DUPLICATE_SOURCE' // 보관함·분석 중 링크와 같은 영상·게시물·글 (링크별 실패, 모두 중복이면 409)
+  | 'DAILY_ANALYSIS_LIMIT_EXCEEDED' // 하루 분석 한도 초과 (429)
+  | 'SOURCE_UNLISTED'; // 일부 공개 유튜브 영상 (링크별 실패)
 
 export class ApiError extends Error {
   /** HTTP 상태 코드. 서버에 닿지 못했으면 0 */

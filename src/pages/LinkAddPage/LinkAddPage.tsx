@@ -4,7 +4,7 @@ import Button from "@/shared/components/Button";
 import linkBg from "@/shared/assets/images/link-bg.svg";
 import plusIcon from "@/shared/assets/icons/plus-circle.svg";
 import LinkInput from "@/features/source/ui/LinkInput";
-import { useLinkForm } from "@/features/source/model/useLinkForm";
+import { getLinkHint, useLinkForm } from "@/features/source/model/useLinkForm";
 import {
   isLinkAddState,
   type AnalyzingState,
@@ -63,7 +63,7 @@ export default function LinkAddPage() {
           보여주세요!
         </h1>
         <p className={styles.description}>
-          유튜브, 인스타그램 릴스, 블로그 모두 좋아요!
+          유튜브, 인스타그램 릴스, 네이버 블로그 모두 좋아요!
         </p>
         <button
           type="button"
@@ -81,6 +81,7 @@ export default function LinkAddPage() {
             value={row.value}
             onChange={(value) => changeRow(row.id, value)}
             onRemove={() => removeRow(row.id)}
+            hint={getLinkHint(row.value)}
           />
         ))}
       </div>

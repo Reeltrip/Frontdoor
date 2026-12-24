@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { LinkRow } from "./source.types";
+import { isSupportedLink, UNSUPPORTED_LINK_MESSAGE } from "../lib/supportedLink";
 
 export const INITIAL_LINK_COUNT = 1;
 
@@ -10,6 +11,13 @@ export function isLinkValid(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** 입력 칸 아래 안내. 주소 형식은 맞는데 지원하지 않는 곳이면 서버 안내와 같은 문구 */
+export function getLinkHint(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (trimmed === "" || !isLinkValid(trimmed)) return undefined;
+  return isSupportedLink(trimmed) ? undefined : UNSUPPORTED_LINK_MESSAGE;
 }
 
 export function useLinkForm(initialLink = "") {
@@ -25,7 +33,10 @@ export function useLinkForm(initialLink = "") {
     .map((row) => row.value.trim())
     .filter((value) => value !== "");
 
-  const canSubmit = filledLinks.length > 0 && filledLinks.every(isLinkValid);
+  // 서버는 지원하지 않는 링크가 하나라도 섞이면 요청 전체를 받지 않아서 여기서 먼저 막아요
+  const canSubmit =
+    filledLinks.length > 0 &&
+    filledLinks.every((link) => isLinkValid(link) && isSupportedLink(link));
 
   const changeRow = (id: number, value: string) => {
     setRows((current) =>
