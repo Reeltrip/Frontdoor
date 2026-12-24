@@ -1,0 +1,37 @@
+/* 인증번호 남은 시간과 다시 받기 */
+.codeTimer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.remaining {
+  margin: 0;
+  color: var(--color-gray-400);
+  font: var(--font-body2);
+}
+
+.expired {
+  margin: 0;
+  color: var(--color-error);
+  font: var(--font-body2);
+}
+
+.resendButton {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-gray-800);
+  font: var(--font-body2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.resendButton:disabled {
+  color: var(--color-gray-300);
+  cursor: default;
+}

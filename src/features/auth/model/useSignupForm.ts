@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { requestEmailCode, verifyEmailCode } from '@/features/auth/api/signup';
+import { useEffect, useState } from 'react';
+import { requestEmailCode, verifyEmailCode, type EmailCodeSendResponse } from '@/features/auth/api/signup';
+import { formatRemaining, remainingMs } from '@/features/auth/lib/codeTimer';
 import { saveSignupDraft } from './signupDraft';
 
 export type SignupStep = 'email' | 'code' | 'password';
@@ -22,10 +23,24 @@ export function useSignupForm(onSuccess: () => void) {
   const [isCodeFailed, setIsCodeFailed] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [codeTimes, setCodeTimes] = useState<EmailCodeSendResponse>();
+  const [now, setNow] = useState(() => Date.now());
+
+  // 인증번호 단계에서만 1초마다 남은 시간을 다시 그려요
+  useEffect(() => {
+    if (step !== 'code') return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [step]);
+
+  const codeRemainingMs = remainingMs(codeTimes?.expiresAt, now);
+  // 응답 시각이 없으면(예전 서버) 만료로 막지 않아요
+  const isCodeExpired = Boolean(codeTimes) && codeRemainingMs === 0;
+  const canResendCode = !isBusy && remainingMs(codeTimes?.resendAvailableAt, now) === 0;
 
   const canNext = !isBusy && {
     email: EMAIL_PATTERN.test(email.trim()),
-    code: code.length === CODE_LENGTH,
+    code: code.length === CODE_LENGTH && !isCodeExpired,
     password: isValidPassword(password),
   }[step];
 
@@ -54,7 +69,8 @@ export function useSignupForm(onSuccess: () => void) {
     setIsBusy(true);
     try {
       if (step === 'email') {
-        await requestEmailCode(email.trim());
+        setCodeTimes(await requestEmailCode(email.trim()));
+        setNow(Date.now());
         setStep('code');
       } else if (step === 'code') {
         try {
@@ -70,6 +86,22 @@ export function useSignupForm(onSuccess: () => void) {
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : '요청을 완료하지 못했어요.');
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const resendCode = async () => {
+    if (!canResendCode) return;
+    setErrorMessage('');
+    setIsBusy(true);
+    try {
+      setCodeTimes(await requestEmailCode(email.trim()));
+      setNow(Date.now());
+      setCode('');
+      setIsCodeFailed(false);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : '인증번호를 다시 보내지 못했어요.');
     } finally {
       setIsBusy(false);
     }
@@ -92,6 +124,10 @@ export function useSignupForm(onSuccess: () => void) {
     canNext,
     isCodeFailed,
     retryCode,
+    codeRemainingText: codeTimes ? formatRemaining(codeRemainingMs) : undefined,
+    isCodeExpired,
+    canResendCode,
+    resendCode,
     goBack,
     handleSubmit,
     isBusy,
