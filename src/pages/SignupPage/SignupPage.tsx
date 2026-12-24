@@ -6,12 +6,14 @@ import CodeInput from '@/features/auth/ui/CodeInput';
 import Button from '@/shared/components/Button';
 import ConfirmModal from '@/shared/components/ConfirmModal';
 import { useSignupForm } from '@/features/auth/model/useSignupForm';
+import styles from './SignupPage.module.css';
 
 const STEP_TEXT = {
   email: { title: '회원가입을 위한\n이메일을 알려주세요' },
   code: {
     title: '인증번호를 입력하세요',
-    description: '전송된 인증번호는 10분 안에 만료돼요.',
+    // 서버 유효시간(5분)과 같아요
+    description: '전송된 인증번호는 5분 안에 만료돼요.',
   },
   password: {
     title: '웨이비에서 사용할\n비밀번호를 입력해주세요',
@@ -32,6 +34,10 @@ export default function SignupPage() {
     canNext,
     isCodeFailed,
     retryCode,
+    codeRemainingText,
+    isCodeExpired,
+    canResendCode,
+    resendCode,
     goBack,
     handleSubmit,
     isBusy,
@@ -70,7 +76,21 @@ export default function SignupPage() {
             autoFocus
           />
         )}
-        {step === 'code' && <CodeInput value={code} onChange={handleCodeChange} hasError={isCodeFailed} />}
+        {step === 'code' && (
+          <>
+            <CodeInput value={code} onChange={handleCodeChange} hasError={isCodeFailed} />
+            <div className={styles.codeTimer}>
+              {codeRemainingText && (
+                <p className={isCodeExpired ? styles.expired : styles.remaining} role="timer" aria-live="off">
+                  {isCodeExpired ? '인증 시간이 지났어요. 인증번호를 다시 받아 주세요.' : `남은 시간 ${codeRemainingText}`}
+                </p>
+              )}
+              <button type="button" className={styles.resendButton} onClick={() => void resendCode()} disabled={!canResendCode}>
+                인증번호 다시 받기
+              </button>
+            </div>
+          </>
+        )}
         {step === 'password' && (
           <AuthInput
             variant="underline"
