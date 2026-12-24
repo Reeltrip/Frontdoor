@@ -9,6 +9,8 @@ export const placeKeys = {
   search: (query: string) => ['place-search', query] as const,
   /** 여행주소 이름 → 지도 중심 좌표. placeKeys.all을 무효화해도 다시 찾지 않게 따로 둬요 */
   destinationCenter: (destination: string) => ['place-search', destination, 'center'] as const,
+  /** 카드 보기의 Google 장소 정보 (STO-05). 카드를 고쳐도 Google을 다시 부르지 않게 placeKeys.all 밖에 둬요 */
+  googleDetails: (placeId: string) => ['place-google-details', placeId] as const,
 };
 
 // ── BE 형식 (docs/api-spec.md 요약카드) ──

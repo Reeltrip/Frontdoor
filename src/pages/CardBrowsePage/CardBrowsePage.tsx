@@ -7,7 +7,10 @@ import Header from "@/shared/components/Header";
 import CategoryDial from "@/features/place/ui/CategoryDial";
 import DialTutorial from "@/features/place/ui/DialTutorial";
 import EditTutorial from "@/features/place/ui/EditTutorial";
+import PlaceCard from "@/features/place/ui/PlaceCard";
 import PlaceCarousel from "@/features/place/ui/PlaceCarousel";
+import { mergePlaceDetails } from "@/features/place/lib/mergePlaceDetails";
+import { usePlaceDetails } from "@/features/place/model/usePlaceDetails";
 import {
   COPY_DONE_MESSAGE,
   COPY_FAILED_MESSAGE,
@@ -92,6 +95,12 @@ export default function CardBrowsePage() {
   const places = placesByCategory[category.category] ?? [];
   const activePlace: Place | undefined = places[placeIndex];
   const isEditing = draft !== null;
+  // 지금 보이는 카드가 0.6초 머물면 Google 주소·영업시간·리뷰 수·가격을 불러 빈 칸만 채워요 (STO-05).
+  // 보여주기만 해요. 편집 카드·저장 요청은 저장된 값(activePlace)을 그대로 써요
+  const placeDetails = usePlaceDetails(activePlace, { isEnabled: !isEditing });
+  const shownActive = activePlace
+    ? mergePlaceDetails(activePlace, placeDetails)
+    : undefined;
   const isChanged =
     activePlace !== undefined &&
     draft !== null &&
@@ -292,15 +301,30 @@ export default function CardBrowsePage() {
             onCopy={handleCopy}
             // 메모는 카드 편집에서 적어요
             onAddMemo={handleEdit}
-            renderCard={(place, isActive) =>
-              isActive && draft ? (
-                <PlaceEditCard
-                  place={place}
-                  draft={draft}
-                  onDraftChange={setDraft}
-                />
-              ) : undefined
-            }
+            renderCard={(place, isActive) => {
+              if (!isActive) return undefined;
+              if (draft)
+                return (
+                  <PlaceEditCard
+                    place={place}
+                    draft={draft}
+                    onDraftChange={setDraft}
+                  />
+                );
+              if (shownActive?.isGoogleFilled && place.id === activePlace?.id)
+                return (
+                  <PlaceCard
+                    place={shownActive.place}
+                    isGoogleFilled
+                    onOpen={(shown) => {
+                      if (!openPlace(shown)) setToastMessage(SOURCE_MISSING_MESSAGE);
+                    }}
+                    onCopy={handleCopy}
+                    onAddMemo={handleEdit}
+                  />
+                );
+              return undefined;
+            }}
           />
         ) : (
           <p className={styles.empty}>아직 이 카테고리에 카드가 없어요</p>
