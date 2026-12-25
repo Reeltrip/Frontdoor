@@ -29,7 +29,10 @@ export type ApiErrorCode =
   | 'UNSUPPORTED_SOURCE' // 유튜브·인스타·네이버 블로그가 아닌 링크 (400)
   | 'DUPLICATE_SOURCE' // 보관함·분석 중 링크와 같은 영상·게시물·글 (링크별 실패, 모두 중복이면 409)
   | 'DAILY_ANALYSIS_LIMIT_EXCEEDED' // 하루 분석 한도 초과 (429)
-  | 'SOURCE_UNLISTED'; // 일부 공개 유튜브 영상 (링크별 실패)
+  | 'SOURCE_UNLISTED' // 일부 공개 유튜브 영상 (링크별 실패)
+  // 12-24 STO-05 카드 보기에서 부르는 Google 장소 정보. 실패해도 저장된 값만 조용히 보여줘요
+  | 'PLACE_DETAILS_FAILED' // Google 호출 실패 (502)
+  | 'PLACE_DETAILS_TOO_FREQUENT'; // 회원당 호출 한도 초과 (429)
 
 export class ApiError extends Error {
   /** HTTP 상태 코드. 서버에 닿지 못했으면 0 */
